@@ -11,7 +11,7 @@ const navigation = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 min-h-screen bg-slate-950 text-white p-6">
+   <aside className="hidden md:block w-64 shrink-0 min-h-screen bg-slate-950 text-white p-6">
       <h1 className="text-2xl font-bold">
         LaunchDesk
       </h1>
