@@ -14,6 +14,7 @@ export default function EditClientForm({
       onSubmit={handleUpdateClient}
       className="rounded-2xl border border-purple-200 bg-white p-5 shadow-sm sm:p-6"
     >
+        
       <h2 className="mb-5 text-lg font-bold text-slate-900">
         Edit Client
       </h2>
