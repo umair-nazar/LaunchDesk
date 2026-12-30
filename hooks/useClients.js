@@ -52,6 +52,8 @@ export default function useClients() {
 
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("name");
 
   // Edit client hook
   const {
@@ -163,14 +165,21 @@ export default function useClients() {
   ).length;
 
   // Search Clients
-  const filteredClients = clients.filter((client) => {
-    const searchValue = search.toLowerCase();
+  const filteredClients = clients
+    .filter((client) => {
+      const searchValue = search.trim().toLowerCase();
+      const matchesSearch = [client.name, client.company, client.email].some(
+        (value) => value.toLowerCase().includes(searchValue)
+      );
+      const matchesStatus = statusFilter === "All" || client.status === statusFilter;
 
-    return (
-      client.name.toLowerCase().includes(searchValue) ||
-      client.company.toLowerCase().includes(searchValue)
+      return matchesSearch && matchesStatus;
+    })
+    .sort((first, second) =>
+      sortBy === "projects"
+        ? second.projects - first.projects || first.name.localeCompare(second.name)
+        : first.name.localeCompare(second.name)
     );
-  });
 
   // Return everything needed by the page
   return {
@@ -188,6 +197,10 @@ export default function useClients() {
 
     search,
     setSearch,
+    statusFilter,
+    setStatusFilter,
+    sortBy,
+    setSortBy,
     filteredClients,
 
     totalClients,
