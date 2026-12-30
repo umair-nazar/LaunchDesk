@@ -1,138 +1,172 @@
+"use client";
 
-const tasks = [
-  {
-    id: 1,
-    title: "Design Homepage",
-    project: "E-commerce Website",
-    priority: "High",
-    status: "Completed",
-    dueDate: "23 Dec 2026",
-  },
-  {
-    id: 2,
-    title: "Develop Dashboard",
-    project: "CRM Dashboard",
-    priority: "High",
-    status: "In Progress",
-    dueDate: "25 Dec 2026",
-  },
-  {
-    id: 3,
-    title: "Create Login Page",
-    project: "CRM Dashboard",
-    priority: "Medium",
-    status: "Pending",
-    dueDate: "27 Dec 2026",
-  },
-  {
-    id: 4,
-    title: "Fix Responsive Layout",
-    project: "Portfolio Website",
-    priority: "Low",
-    status: "In Progress",
-    dueDate: "28 Dec 2026",
-  },
-];
+import useProjects from "../../hooks/useProjects";
+import useTasks from "../../hooks/useTasks";
+
+import TaskStats from "../components/tasks/TaskStats";
+import TaskForm from "../components/tasks/TaskForm";
+import TaskCard from "../components/tasks/TaskCard";
+import EditTaskForm from "../components/tasks/EditTaskForm";
 
 export default function TasksPage() {
+  // Get Projects
+  const { projects } = useProjects();
+
+  // Tasks Logic
+  const {
+    title,
+    setTitle,
+    description,
+    setDescription,
+    project,
+    setProject,
+    priority,
+    setPriority,
+    deadline,
+    setDeadline,
+
+    showForm,
+    setShowForm,
+
+    search,
+    setSearch,
+    filteredTasks,
+
+    editingTask,
+    editTitle,
+    setEditTitle,
+    editDescription,
+    setEditDescription,
+    editProject,
+    setEditProject,
+    editPriority,
+    setEditPriority,
+    editDeadline,
+    setEditDeadline,
+
+    totalTasks,
+    pendingTasks,
+    inProgressTasks,
+    completedTasks,
+
+    handleAddTask,
+    handleDeleteTask,
+    handleEditClick,
+    handleCancelEdit,
+    handleUpdateTask,
+    handleStatusChange,
+  } = useTasks(projects);
+
   return (
     <div className="space-y-8">
 
-      {/* Heading */}
+      {/* Page Heading */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
             Tasks
           </h1>
+
           <p className="mt-2 text-sm text-slate-500">
-            Organize your work and track task progress.
+            Organize and track your daily project tasks.
           </p>
         </div>
 
-        <button className="w-full rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-purple-700 sm:w-auto">
-          + Add New Task
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="w-full rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white hover:bg-purple-700 sm:w-auto"
+        >
+          {showForm ? "Close Form" : "+ Create Task"}
         </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { title: "Total Tasks", value: "04", color: "text-purple-600" },
-          { title: "Completed", value: "01", color: "text-emerald-600" },
-          { title: "In Progress", value: "02", color: "text-blue-600" },
-          { title: "Pending", value: "01", color: "text-amber-600" },
-        ].map((stat) => (
-          <div
-            key={stat.title}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <p className="text-sm text-slate-500">{stat.title}</p>
-            <h2 className={`mt-2 text-3xl font-bold ${stat.color}`}>
-              {stat.value}
-            </h2>
-          </div>
-        ))}
-      </div>
+      {/* Add Task Form */}
+      {showForm && (
+        <TaskForm
+          title={title}
+          setTitle={setTitle}
+          description={description}
+          setDescription={setDescription}
+          project={project}
+          setProject={setProject}
+          priority={priority}
+          setPriority={setPriority}
+          deadline={deadline}
+          setDeadline={setDeadline}
+          projects={projects}
+          handleAddTask={handleAddTask}
+        />
+      )}
+
+      {/* Edit Task Form */}
+      {editingTask && (
+        <EditTaskForm
+          editTitle={editTitle}
+          setEditTitle={setEditTitle}
+          editDescription={editDescription}
+          setEditDescription={setEditDescription}
+          editProject={editProject}
+          setEditProject={setEditProject}
+          editPriority={editPriority}
+          setEditPriority={setEditPriority}
+          editDeadline={editDeadline}
+          setEditDeadline={setEditDeadline}
+          projects={projects}
+          handleUpdateTask={handleUpdateTask}
+          handleCancelEdit={handleCancelEdit}
+        />
+      )}
+
+      {/* Task Statistics */}
+      <TaskStats
+        totalTasks={totalTasks}
+        pendingTasks={pendingTasks}
+        inProgressTasks={inProgressTasks}
+        completedTasks={completedTasks}
+      />
 
       {/* Tasks List */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="mb-5 text-lg font-bold text-slate-900">
-          All Tasks
-        </h2>
 
-        <div className="space-y-3">
-          {tasks.map((task) => (
-            <div
-              key={task.id}
-              className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-purple-300 sm:flex-row sm:items-center sm:justify-between"
-            >
-              {/* Task Information */}
-              <div className="min-w-0">
-                <h3 className="font-semibold text-slate-900">
-                  {task.title}
-                </h3>
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-lg font-bold text-slate-900">
+            All Tasks
+          </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  {task.project}
-                </p>
-
-                <p className="mt-2 text-xs text-slate-400">
-                  Due: {task.dueDate}
-                </p>
-              </div>
-
-              {/* Priority and Status */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    task.priority === "High"
-                      ? "bg-red-100 text-red-700"
-                      : task.priority === "Medium"
-                      ? "bg-amber-100 text-amber-700"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {task.priority}
-                </span>
-
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    task.status === "Completed"
-                      ? "bg-emerald-100 text-emerald-700"
-                      : task.status === "In Progress"
-                      ? "bg-blue-100 text-blue-700"
-                      : "bg-amber-100 text-amber-700"
-                  }`}
-                >
-                  {task.status}
-                </span>
-              </div>
-
-            </div>
-          ))}
+          <input
+            type="text"
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none focus:border-purple-500 sm:max-w-xs"
+          />
         </div>
-      </div>
 
+        {filteredTasks.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            {filteredTasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                handleDeleteTask={handleDeleteTask}
+                handleEditClick={handleEditClick}
+                handleStatusChange={handleStatusChange}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="py-12 text-center">
+            <h3 className="font-semibold text-slate-800">
+              No Tasks Found
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Try another search or create a new task.
+            </p>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
